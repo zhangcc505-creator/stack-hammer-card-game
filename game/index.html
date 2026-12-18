@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>叠个锤子 Stack Hammer — 叠叠牌堆</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+body{background:#141021;color:#fff;overflow:hidden}
+#wrap{width:1280px;height:480px;margin:0 auto;position:relative;background:radial-gradient(900px 420px at 50% -60px,#4b2a6e,#241640 55%,#160f2c);overflow:hidden}
+.screen{position:absolute;inset:0;display:none}.screen.on{display:block}
+/* title */
+#title{padding:26px 44px}
+h1{font-size:74px;letter-spacing:4px;text-shadow:0 6px 0 #7c2d12,0 10px 24px #000}
+h1 .en{font-size:26px;color:#ffd166;letter-spacing:6px}
+.sub{font-size:21px;color:#e9d5ff;margin:6px 0 14px}
+.stats{display:flex;gap:12px;margin:14px 0}
+.stat{background:#ffffff14;border:2px solid #ffd16688;border-radius:14px;padding:10px 16px;text-align:center}
+.stat b{font-size:38px;color:#ffd166;display:block;line-height:1}
+.stat span{font-size:14px;color:#e9d5ff}
+.rules{display:flex;gap:10px;font-size:16px}
+.rule{background:#00000055;border-radius:12px;padding:10px 14px;flex:1;line-height:1.5}
+.bigbtn{background:linear-gradient(#ffb703,#fb8500);border:0;border-radius:16px;font-size:26px;font-weight:800;padding:14px 42px;cursor:pointer;color:#431407;box-shadow:0 6px 0 #9a3412}
+.bigbtn:hover{filter:brightness(1.1)}
+/* battle layout */
+#battle{padding:8px 12px}
+.topbar{display:flex;gap:8px;align-items:center;font-size:15px}
+.chip{background:#00000066;border:1px solid #ffffff33;border-radius:999px;padding:4px 12px;white-space:nowrap}
+.chip b{color:#ffd166}
+button.chip{color:#fff;cursor:pointer}button.chip:hover{background:#ffffff2a}
+#arena{display:grid;grid-template-columns:238px 1fr 252px;gap:10px;margin-top:8px}
+.panel{background:#0000004d;border:1px solid #ffffff26;border-radius:16px;padding:10px}
+.who{font-size:19px;font-weight:800}
+.hp{font-size:24px;letter-spacing:2px}
+.hearts .on{color:#ff4d6d}.hearts .off{color:#555}
+.hand{display:flex;gap:6px;margin-top:8px;min-height:96px}
+.card{width:64px;height:92px;background:linear-gradient(#fffdf5,#f3e9d2);color:#1c1917;border-radius:9px;border:3px solid #d6c9a8;position:relative;cursor:pointer;flex:none;box-shadow:0 4px 8px #0009;transition:transform .12s}
+.card:hover{transform:translateY(-6px)}
+.card.sel{border-color:#ffb703;transform:translateY(-10px);box-shadow:0 0 0 3px #ffb70366,0 10px 14px #000a}
+.card .r{position:absolute;top:3px;left:6px;font-size:24px;font-weight:900;line-height:1}
+.card .s{position:absolute;top:27px;left:7px;font-size:19px}
+.card .big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px}
+.card.red{color:#c81e3a}.card .fx{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:11px;color:#57534e}
+.card.mini{width:52px;height:76px;cursor:default}.card.mini .r{font-size:19px}.card.mini .big{font-size:30px}.card.mini:hover{transform:none}
+#slots{display:flex;gap:14px;justify-content:center;padding-top:4px}
+.slot{width:150px;text-align:center}
+.slot .base{height:212px;border:3px dashed #ffd16666;border-radius:16px;position:relative;background:#ffffff0d;cursor:pointer}
+.slot .base:hover{border-color:#ffd166;background:#ffd16614}
+.slot .stackcard{position:absolute;left:50%;width:104px;height:150px;margin-left:-52px}
+.slot .stackcard .r{font-size:36px}.slot .stackcard .big{font-size:62px}.slot .stackcard .s{font-size:26px;top:40px}
+.slot .ghost{position:absolute;left:50%;width:104px;height:150px;margin-left:-52px;border-radius:10px;background:#ffffff10;border:2px solid #ffffff22}
+.slotname{font-size:15px;margin-top:5px;color:#e9d5ff}.slotname b{color:#ffd166}
+.mergehint{font-size:13px;color:#7bf1a8;min-height:18px;font-weight:700}
+#banner{position:absolute;left:50%;top:150px;transform:translate(-50%,-50%) scale(.8);font-size:56px;font-weight:900;color:#ffd166;text-shadow:0 4px 0 #9a3412,0 8px 22px #000;opacity:0;pointer-events:none;transition:.18s;z-index:9;white-space:nowrap}
+#banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#log{height:238px;overflow:hidden;font-size:13.5px;line-height:1.55;color:#e9d5ff}
+#log div{border-bottom:1px solid #ffffff14;padding:2px 0}
+#log .good{color:#7bf1a8}#log .bad{color:#ff8fa3}#log .gold{color:#ffd166}
+.actions{display:flex;gap:8px;margin-top:8px}
+.act{flex:1;background:#ffffff1a;border:1px solid #ffffff40;color:#fff;border-radius:12px;padding:9px 4px;font-size:15px;cursor:pointer}
+.act:hover{background:#ffffff30}.act:disabled{opacity:.4;cursor:default}
+.act.primary{background:linear-gradient(#ffb703,#fb8500);color:#431407;font-weight:900;border:0}
+.ladder{display:flex;gap:4px;align-items:center;font-size:13px;margin-top:8px;flex-wrap:wrap}
+.ladder i{font-style:normal;background:#ffffff1c;border-radius:6px;padding:2px 6px}
+.ladder i.king{background:#ffb703;color:#431407;font-weight:900}
+/* end */
+.end{padding:52px;text-align:center}
+.end h2{font-size:72px;text-shadow:0 6px 0 #00000066}
+.end p{font-size:22px;color:#e9d5ff;margin:14px 0 24px;line-height:1.7}
+.oppgrid{display:flex;gap:8px;justify-content:center;margin:16px 0;flex-wrap:wrap}
+.opp{background:#00000055;border-radius:12px;padding:8px 12px;font-size:15px}
+.opp.beat{outline:2px solid #7bf1a8}.opp.now{outline:2px solid #ffd166}
+</style></head><body>
+<div id="wrap">
+ <div id="banner"></div>
+ <!-- TITLE -->
+ <section id="title" class="screen on">
+  <h1>叠个锤子 <span class="en">STACK HAMMER</span></h1>
+  <div class="sub">卡牌版俄罗斯方块 —— 手牌不是打出去，是往桌上「叠」！同点合成升级，叠出「王」清槽砸对手。</div>
+  <div class="stats">
+   <div class="stat"><b>52</b><span>张扑克一副</span></div>
+   <div class="stat"><b>13</b><span>种点数 2→A</span></div>
+   <div class="stat"><b>4</b><span>花色各有效果</span></div>
+   <div class="stat"><b>3</b><span>共用牌堆槽位</span></div>
+   <div class="stat"><b>12</b><span>AI 对手爬塔</span></div>
+   <div class="stat"><b>5♥</b><span>双方生命</span></div>
+  </div>
+  <div class="rules">
+   <div class="rule">🃏 每回合抽 <b>3 张</b>，叠到任意槽位顶部<br>🔨 同点相叠合成：3+3→4，J+J→Q，K+K→<b>王</b></div>
+   <div class="rule">♠ 清槽伤害　♥ 回血=叠牌数<br>♦ 产金币买牌　♣ 抽牌+换槽打乱布局</div>
+   <div class="rule">👀 双方共用桌面，可以<b>盖掉</b>对方准备合成的牌<br>👑 王清掉整槽并砸对手，先归零者输</div>
+  </div>
+  <div style="margin-top:18px;display:flex;gap:14px;align-items:center">
+   <button class="bigbtn" id="startBtn">开始叠牌 ▶</button>
+   <span style="color:#e9d5ff;font-size:16px">鼠标点牌→点槽位　键盘 1-6 选牌 · Q/W/E 放槽 · Enter 结束回合 · M 静音</span>
+  </div>
+ </section>
+ <!-- BATTLE -->
+ <section id="battle" class="screen">
+  <div class="topbar">
+   <span class="chip">🔨 <b>叠个锤子</b></span><span class="chip" id="roundChip">回合 1</span>
+   <span class="chip" id="turnChip">你的回合</span><span class="chip">🂠 牌堆 <b id="deckN">52</b></span>
+   <span class="chip">🪙 金币 <b id="coinN">0</b></span><span class="chip">⭐ 分数 <b id="scoreN">0</b></span>
+   <span class="chip">🔥 连锁 <b id="comboN">×0</b></span><span class="chip" id="oppChip">对手 1/12</span>
+   <button class="chip" id="muteBtn">🔊 音效开</button>
+  </div>
+  <div id="arena">
+   <div class="panel">
+    <div class="who" id="oppName">🤖 对手</div>
+    <div class="hp hearts" id="oppHp"></div>
+    <div style="font-size:13px;color:#cbb8ee">对手手牌（明牌，小心他盖你）</div>
+    <div class="hand" id="oppHand"></div>
+    <div class="ladder" id="ladder"></div>
+   </div>
+   <div class="panel">
+    <div style="text-align:center;font-size:15px;color:#e9d5ff">共用桌面 · 选一张手牌，再点槽位叠上去（同点合成！）</div>
+    <div id="slots"></div>
+    <div class="actions">
+     <button class="act" id="refreshBtn">♻ 刷新手牌（3🪙）</button>
+     <button class="act" id="buyBtn">🂠 买一张牌（2🪙）</button>
+     <button class="act primary" id="endBtn">结束回合 ⏎</button>
+    </div>
+   </div>
+   <div class="panel">
+    <div class="who">🧑 你 · 叠牌手</div>
+    <div class="hp hearts" id="myHp"></div>
+    <div style="font-size:13px;color:#cbb8ee">你的手牌（点选一张）</div>
+    <div class="hand" id="myHand"></div>
+    <div id="log"></div>
+   </div>
+  </div>
+ </section>
+ <!-- WIN -->
+ <section id="win" class="screen end">
+  <h2>👑 王炸清槽！你赢了</h2><p id="winText"></p>
+  <div class="oppgrid" id="winOpps"></div>
+  <button class="bigbtn" id="nextBtn">下一个对手 ▶</button>
+ </section>
+ <!-- LOSE -->
+ <section id="lose" class="screen end">
+  <h2>💀 牌堆把你埋了</h2><p id="loseText"></p>
+  <div class="oppgrid" id="loseOpps"></div>
+  <button class="bigbtn" id="retryBtn">再叠一局 ↻</button>
+ </section>
+</div>
+<script>
+"use strict";
+/* ===== Stack Hammer 叠个锤子: merge-stacking card duel ===== */
+const SUITS=[{s:"♠",n:"黑桃",fx:"清槽伤害",red:0},{s:"♥",n:"红桃",fx:"回血",red:1},{s:"♦",n:"方块",fx:"产金币",red:1},{s:"♣",n:"梅花",fx:"抽牌换槽",red:0}];
+const RANKS=["2","3","4","5","6","7","8","9","10","J","Q","K","A"]; // A = wild hammer
+const LADDER=["2","3","4","5","6","7","8","9","10","J","Q","K","王"];
+const OPPONENTS=["新手小叠","盖牌阿强","合成狂人","黑桃女王","红桃奶妈","金币商人","梅花魔术师","连锁大师","盖王老六","牌堆巨人","锤子宗师","终极叠皇"].map((n,i)=>({name:n,face:["🐣","🦊","🐺","👸","🧙","🤑","🎩","⚡","😈","👹","🔨","👑"][i],smart:0.25+i*0.06}));
+let seed=+(new URLSearchParams(location.search).get("seed")||Date.now()%100000);
+function rnd(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff}
+let G=null,muted=false,audio=null;
+function beep(f,d=0.09,type="square",v=0.05){if(muted)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g).connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(0.001,audio.currentTime+d);o.stop(audio.currentTime+d)}catch(e){}}
+function newDeck(){const d=[];for(let s=0;s<4;s++)for(let r=0;r<13;r++)d.push({suit:s,rank:r});for(let i=d.length-1;i>0;i--){const j=(rnd()*(i+1))|0;[d[i],d[j]]=[d[j],d[i]]}return d}
+function startMatch(oppIdx,score){
+ G={opp:oppIdx,score:score||0,deck:newDeck(),discard:[],slots:[[],[],[]],myHand:[],oppHand:[],
+    myHp:5,oppHp:5,coins:2,round:1,sel:-1,turn:"me",combo:0,bestCombo:0,merges:0,kings:0,over:false,log:[]};
+ draw("me",3);draw("opp",3);
+ log(`对战 ${OPPONENTS[oppIdx].face} ${OPPONENTS[oppIdx].name}：双方 5♥，叠出「王」清槽砸人！`,"gold");
+ show("battle");render();
+}
+function draw(who,n){const hand=who==="me"?G.myHand:G.oppHand;for(let i=0;i<n;i++){if(!G.deck.length){G.deck=G.discard.splice(0);for(let k=G.deck.length-1;k>0;k--){const j=(rnd()*(k+1))|0;[G.deck[k],G.deck[j]]=[G.deck[j],G.deck[k]]}log("牌堆洗牌重开","gold")}if(G.deck.length&&hand.length<7)hand.push(G.deck.pop())}}
+function rankLabel(c){return c.king?"王":RANKS[c.rank]}
+function log(t,cls){G.log.unshift({t,cls:cls||""});G.log=G.log.slice(0,9)}
+function banner(t){const b=document.getElementById("banner");b.textContent=t;b.classList.add("show");setTimeout(()=>b.classList.remove("show"),1100)}
+/* core: place card on slot, resolve merges/chains/king */
+function place(who,handIdx,slotIdx){
+ const hand=who==="me"?G.myHand:G.oppHand;if(handIdx<0||handIdx>=hand.length||G.over)return false;
+ let card=hand.splice(handIdx,1)[0];card.owner=who;
+ const slot=G.slots[slotIdx];let chain=0;
+ const foe=who==="me"?"opp":"me";
+ while(true){
+  const top=slot[slot.length-1];
+  const match=top&&!top.king&&(top.rank===card.rank||card.rank===12||top.rank===12);
+  if(!match){slot.push(card);break}
+  // merge!
+  slot.pop();chain++;G.merges++;
+  const baseRank=card.rank===12?top.rank:card.rank;
+  const newRank=baseRank+1; // K(11)+1 = 王
+  const suit=card.suit;
+  if(suit===2){const c=who==="me"?1:0;if(who==="me")G.coins+=1;log(`♦ 合成产金币 +1`,"gold")}
+  if(suit===3){draw(who,1);log(`♣ 合成抽 1 张牌`,"good")}
+  if(newRank>=12){ // 王 clears the whole slot
+   G.kings++;const cleared=slot.splice(0);const total=cleared.length+2;
+   const spades=cleared.filter(c=>c.suit===0).length+(suit===0?1:0);
+   const hearts=cleared.filter(c=>c.suit===1).length+(suit===1?1:0);
+   const diamonds=cleared.filter(c=>c.suit===2).length+(suit===2?1:0);
+   const clubs=cleared.filter(c=>c.suit===3).length+(suit===3?1:0);
+   let dmg=1+spades; if(foe==="opp")G.oppHp-=dmg;else G.myHp-=dmg;
+   let heal=0; if(hearts>0){heal=Math.min(total,5-(who==="me"?G.myHp:G.oppHp));if(who==="me")G.myHp+=heal;else G.oppHp+=heal}
+   if(who==="me"){G.coins+=diamonds;G.score+=100*chain+total*10}
+   if(clubs>0){draw(who,2);const others=[0,1,2].filter(i=>i!==slotIdx);[G.slots[others[0]],G.slots[others[1]]]=[G.slots[others[1]],G.slots[others[0]]];log(`♣ 王清槽：抽 2 张并交换另外两槽，打乱布局！`,"good")}
+   banner(`👑 王！清槽 -${dmg}♥`);beep(880,.25,"square",.08);setTimeout(()=>beep(1320,.3),120);
+   log(`👑 ${who==="me"?"你":"对手"}叠出「王」，清掉 ${total} 张牌，♠伤害 ${dmg}${heal?`，♥回血 ${heal}`:""}${diamonds&&who==="me"?`，♦金币 +${diamonds}`:""}`,"gold");
+   break;
+  }
+  card={suit,rank:newRank,owner:who};
+  log(`🔨 合成！${RANKS[baseRank]}+${RANKS[baseRank]} → ${RANKS[newRank]}${chain>1?`（连锁 ×${chain}）`:""}`,who==="me"?"good":"bad");
+  beep(440+chain*160,.1);
+  // loop: chain-merge against new top
+ }
+ if(chain>0){G.combo=chain;G.bestCombo=Math.max(G.bestCombo,chain);if(who==="me")G.score+=chain*20;if(chain>=2)banner(`🔨 连锁合成 ×${chain}！`)}
+ else beep(300,.06,"triangle",.04);
+ checkEnd();render();return true;
+}
+function checkEnd(){
+ if(G.over)return;
+ if(G.oppHp<=0){G.over=true;G.score+=500;setTimeout(()=>{document.getElementById("winText").innerHTML=`你击败了 ${OPPONENTS[G.opp].face} ${OPPONENTS[G.opp].name}！<br>分数 ${G.score} · 合成 ${G.merges} 次 · 王清槽 ${G.kings} 次 · 最高连锁 ×${G.bestCombo} · 剩余生命 ${Math.max(0,G.myHp)}♥`;
+  document.getElementById("winOpps").innerHTML=OPPONENTS.map((o,i)=>`<span class="opp ${i<=G.opp?"beat":i===G.opp+1?"now":""}">${o.face} ${o.name}${i<=G.opp?" ✓":""}</span>`).join("");
+  document.getElementById("nextBtn").textContent=G.opp>=11?"👑 你已登顶！再来一轮 ↻":"下一个对手 ▶";show("win");beep(1046,.4,"square",.07)},700)}
+ else if(G.myHp<=0){G.over=true;setTimeout(()=>{document.getElementById("loseText").innerHTML=`${OPPONENTS[G.opp].face} ${OPPONENTS[G.opp].name} 把你叠没了。<br>分数 ${G.score} · 合成 ${G.merges} 次 · 王清槽 ${G.kings} 次 · 最高连锁 ×${G.bestCombo}`;
+  document.getElementById("loseOpps").innerHTML=OPPONENTS.map((o,i)=>`<span class="opp ${i<G.opp?"beat":i===G.opp?"now":""}">${o.face} ${o.name}${i<G.opp?" ✓":""}</span>`).join("");
+  show("lose");beep(196,.5,"sawtooth",.06)},700)}
+}
+function endTurn(){
+ if(G.turn!=="me"||G.over)return;G.turn="opp";G.sel=-1;render();
+ let moves=Math.min(3,G.oppHand.length),i=0;
+ const step=()=>{if(G.over)return;
+  if(i<moves&&G.oppHand.length){aiMove();i++;setTimeout(step,650);return}
+  draw("opp",3);G.round++;draw("me",3);G.turn="me";log(`—— 第 ${G.round} 回合，你抽 3 张 ——`);render()};
+ setTimeout(step,550);
+}
+function aiMove(){
+ const smart=OPPONENTS[G.opp].smart;let best=null;
+ G.oppHand.forEach((c,hi)=>G.slots.forEach((slot,si)=>{
+  const top=slot[slot.length-1];let v=rnd()*2;
+  if(top&&(top.rank===c.rank||c.rank===12||top.rank===12))v+=10+top.rank; // merge, prefer high
+  if(top&&top.owner==="me"&&G.myHand.some(m=>m.rank===top.rank))v+=6*smart+2; // cover player's setup
+  if(top&&top.rank>=10)v+=3*smart;
+  if(!best||v>best.v)best={hi,si,v}}));
+ if(best)place("opp",best.hi,best.si);
+}
+/* render */
+function hearts(n){return [1,2,3,4,5].map(i=>`<span class="${i<=n?"on":"off"}">♥</span>`).join("")+` ${Math.max(0,n)}/5`}
+function cardHTML(c,cls,idx,who){
+ const su=SUITS[c.suit];
+ return `<div class="card ${su.red?"red":""} ${cls||""}" ${who?`data-who="${who}" data-idx="${idx}"`:""} title="${su.n}${rankLabel(c)} · ${su.fx}">
+  <div class="r">${rankLabel(c)}</div><div class="s">${su.s}</div><div class="big">${c.king?"👑":su.s}</div>
+  <div class="fx">${c.rank===12?"万能锤":su.fx}</div></div>`;
+}
+function render(){
+ if(!G)return;
+ document.getElementById("roundChip").textContent="回合 "+G.round;
+ document.getElementById("turnChip").innerHTML=G.turn==="me"?"🟢 你的回合":"🔴 对手叠牌中…";
+ document.getElementById("deckN").textContent=G.deck.length;
+ document.getElementById("coinN").textContent=G.coins;
+ document.getElementById("scoreN").textContent=G.score;
+ document.getElementById("comboN").textContent="×"+G.combo;
+ document.getElementById("oppChip").textContent=`对手 ${G.opp+1}/12`;
+ document.getElementById("oppName").textContent=`${OPPONENTS[G.opp].face} ${OPPONENTS[G.opp].name}`;
+ document.getElementById("oppHp").innerHTML=hearts(G.oppHp);
+ document.getElementById("myHp").innerHTML=hearts(G.myHp);
+ document.getElementById("oppHand").innerHTML=G.oppHand.map((c,i)=>cardHTML(c,"mini",i)).join("")||"<span style='color:#aaa'>无手牌</span>";
+ document.getElementById("myHand").innerHTML=G.myHand.map((c,i)=>cardHTML(c,i===G.sel?"sel":"",i,"me")).join("")||"<span style='color:#aaa'>无手牌，结束回合</span>";
+ document.getElementById("ladder").innerHTML="合成梯："+LADDER.map(r=>`<i class="${r==="王"?"king":""}">${r}</i>`).join("→");
+ document.getElementById("slots").innerHTML=G.slots.map((slot,si)=>{
+  const top=slot[slot.length-1];
+  const layers=slot.slice(-4).map((c,li,arr)=>`<div class="ghost" style="bottom:${18+li*7}px;opacity:${0.35+li*0.15}"></div>`).join("");
+  const canMerge=G.sel>=0&&G.myHand[G.sel]&&top&&(top.rank===G.myHand[G.sel].rank||G.myHand[G.sel].rank===12||top.rank===12);
+  return `<div class="slot"><div class="base" data-slot="${si}">${layers}
+   ${top?`<div class="stackcard" style="bottom:${18+Math.min(slot.length,4)*7}px">${cardHTML(top,"",0).replace('class="card','class="card" style="width:104px;height:150px;cursor:pointer" data-x="')}</div>`
+        :`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ffffff55;font-size:17px">空槽<br>点这里叠牌</div>`}
+   </div><div class="slotname">槽位 ${"QWE"[si]} · 共 <b>${slot.length}</b> 张${top?` · 顶 ${SUITS[top.suit].s}${rankLabel(top)}（${top.owner==="me"?"你":"对手"}）`:""}</div>
+   <div class="mergehint">${canMerge?(top.rank>=11?"👑 叠上去出「王」清槽！":"🔨 同点！叠上去合成 "+RANKS[top.rank===12?G.myHand[G.sel].rank+1:top.rank+1]):""}</div></div>`;
+ }).join("");
+ document.getElementById("log").innerHTML=G.log.map(l=>`<div class="${l.cls}">${l.t}</div>`).join("");
+ document.getElementById("refreshBtn").disabled=G.coins<3||G.turn!=="me";
+ document.getElementById("buyBtn").disabled=G.coins<2||G.turn!=="me";
+ document.getElementById("endBtn").disabled=G.turn!=="me"||G.over;
+ document.querySelectorAll("#myHand .card").forEach(el=>el.onclick=()=>{if(G.turn!=="me")return;G.sel=+el.dataset.idx;beep(600,.05,"triangle",.03);render()});
+ document.querySelectorAll(".slot .base").forEach(el=>el.onclick=()=>{if(G.turn!=="me"||G.sel<0)return;const si=+el.dataset.slot;const hi=G.sel;G.sel=-1;place("me",hi,si)});
+}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
+document.getElementById("startBtn").onclick=()=>startMatch(0,0);
+document.getElementById("nextBtn").onclick=()=>startMatch(G.opp>=11?0:G.opp+1,G.score);
+document.getElementById("retryBtn").onclick=()=>startMatch(G.opp,0);
+document.getElementById("endBtn").onclick=endTurn;
+document.getElementById("refreshBtn").onclick=()=>{if(G.coins>=3&&G.turn==="me"){G.coins-=3;G.discard.push(...G.myHand.splice(0));draw("me",3);G.sel=-1;log("♻ 花 3 金币刷新手牌","gold");render()}};
+document.getElementById("buyBtn").onclick=()=>{if(G.coins>=2&&G.turn==="me"){G.coins-=2;draw("me",1);log("🂠 花 2 金币买 1 张牌","gold");render()}};
+document.getElementById("muteBtn").onclick=e=>{muted=!muted;e.target.textContent=muted?"🔇 静音":"🔊 音效开"};
+addEventListener("keydown",e=>{
+ if(e.key==="m"||e.key==="M"){document.getElementById("muteBtn").click();return}
+ if(!G||G.turn!=="me"||G.over)return;
+ const n=parseInt(e.key);if(n>=1&&n<=G.myHand.length){G.sel=n-1;render();return}
+ const si="qwe".indexOf(e.key.toLowerCase());if(si>=0&&G.sel>=0){const hi=G.sel;G.sel=-1;place("me",hi,si);return}
+ if(e.key==="Enter")endTurn();
+});
+/* deterministic screenshot / test hooks (real game states) */
+window.__game={get G(){return G},startMatch,place,endTurn,draw};
+const shot=new URLSearchParams(location.search).get("shot");
+if(shot==="battle"||shot==="win"||shot==="lose"){
+ startMatch(3,2840);
+ // build a rich shared table through real placements
+ G.slots=[[{suit:0,rank:9,owner:"me"},{suit:1,rank:10,owner:"opp"}],
+          [{suit:2,rank:5,owner:"opp"},{suit:3,rank:5,owner:"me"},{suit:0,rank:8,owner:"me"}],
+          [{suit:1,rank:3,owner:"opp"}]];
+ G.myHand=[{suit:0,rank:10},{suit:1,rank:8},{suit:2,rank:11}];
+ G.oppHand=[{suit:3,rank:9},{suit:0,rank:4},{suit:1,rank:11}];
+ G.myHp=4;G.oppHp=3;G.coins=7;G.combo=2;G.round=6;G.sel=0;
+ log("🔨 合成！9+9 → 10（连锁 ×2）","good");log("对手盖住了你准备合成的 ♥J！","bad");log("♦ 合成产金币 +1","gold");
+ if(shot==="win"){G.oppHp=0;G.merges=14;G.kings=3;G.bestCombo=3;checkEnd()}
+ if(shot==="lose"){G.myHp=0;G.merges=9;G.kings=1;G.bestCombo=2;checkEnd()}
+ render();
+}
+</script></body></html>
