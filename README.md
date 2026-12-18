@@ -1,8 +1,8 @@
 # 叠个锤子 Stack Hammer — 叠叠牌堆
 
-[![make.fun bounty](https://img.shields.io/badge/make.fun-best--card--game-purple)](https://make.fun/bounty/best-card-game-20261218-0000)
-![52 cards](https://img.shields.io/badge/deck-52%20cards-orange)
-![12 opponents](https://img.shields.io/badge/AI%20opponents-12-red)
+[![make.fun · best-card-game-20261218-0000](https://make.fun/badge/best-card-game-20261218-0000.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
+[![rank](https://make.fun/badge/best-card-game-20261218-0000/zhangcc505-creator/stack-hammer-card-game/rank.svg)](https://make.fun/bounty/best-card-game-20261218-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
+[![reward](https://make.fun/badge/best-card-game-20261218-0000/zhangcc505-creator/stack-hammer-card-game/reward.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
 
 卡牌版俄罗斯方块：手牌不是打出去，而是往桌上「叠」出效果。
 
