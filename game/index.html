@@ -172,7 +172,7 @@ function place(who,handIdx,slotIdx){
  while(true){
   const top=slot[slot.length-1];
   const match=top&&!top.king&&(top.rank===card.rank||card.rank===12||top.rank===12);
-  if(!match){slot.push(card);break}
+  if(!match){if(top&&top.owner!==who)log(who==="opp"?`⚠ 对手盖住了你槽位 ${"QWE"[slotIdx]} 的 ${rankLabel(top)}，你的合成被挡住了！`:`🛡 你盖住了对手槽位 ${"QWE"[slotIdx]} 的 ${rankLabel(top)}，挡住他的合成`,who==="opp"?"bad":"good");slot.push(card);break}
   // merge!
   slot.pop();chain++;G.merges++;
   const baseRank=card.rank===12?top.rank:card.rank;
@@ -261,7 +261,7 @@ function render(){
    ${top?`<div class="stackcard" style="bottom:${18+Math.min(slot.length,4)*7}px">${cardHTML(top,"",0).replace('class="card','class="card" style="width:104px;height:150px;cursor:pointer" data-x="')}</div>`
         :`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ffffff55;font-size:17px">空槽<br>点这里叠牌</div>`}
    </div><div class="slotname">槽位 ${"QWE"[si]} · 共 <b>${slot.length}</b> 张${top?` · 顶 ${SUITS[top.suit].s}${rankLabel(top)}（${top.owner==="me"?"你":"对手"}）`:""}</div>
-   <div class="mergehint">${canMerge?(top.rank>=11?"👑 叠上去出「王」清槽！":"🔨 同点！叠上去合成 "+RANKS[top.rank===12?G.myHand[G.sel].rank+1:top.rank+1]):""}</div></div>`;
+   <div class="mergehint">${canMerge?(top.rank>=11?"👑 预览：叠上去出「王」，清掉整槽并砸对手！":"🔨 预览：同点合成 "+RANKS[top.rank===12?G.myHand[G.sel].rank+1:top.rank+1]+"，合成后可能继续连锁"):(G.sel>=0&&top&&top.owner==="opp"?"⚠ 盖住对手的顶牌，挡住他的合成":G.sel>=0&&top?"叠上去只是盖牌，不合成":"")}</div></div>`;
  }).join("");
  document.getElementById("log").innerHTML=G.log.map(l=>`<div class="${l.cls}">${l.t}</div>`).join("");
  document.getElementById("refreshBtn").disabled=G.coins<3||G.turn!=="me";
